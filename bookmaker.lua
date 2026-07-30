@@ -1,13 +1,26 @@
--- AI Book Maker v1.0 - Creador e Impresor de Libros
--- Basado en el sistema AI del Juez Supremo
+-- AI Book Maker v1.1 - Creador e Impresor de Libros (Con config.lua)
 
-local GROQ_API_KEY = "GROQ_API_KEY"
-local GROQ_MODEL = "llama-3.1-8b-instant"
+-- Comprobar si existe el archivo de configuracion
+if not fs.exists("config.lua") then
+    print("ERROR: No se encontro el archivo 'config.lua'.")
+    print("Por favor, crea el archivo con tu API Key antes de continuar.")
+    return
+end
+
+-- Cargar la configuracion
+local config = dofile("config.lua")
+local GROQ_API_KEY = config.GROQ_API_KEY
+local GROQ_MODEL = config.GROQ_MODEL or "llama-3.1-8b-instant"
+
+if not GROQ_API_KEY or GROQ_API_KEY == "" then
+    print("ERROR: La API Key no esta definida en config.lua")
+    return
+end
 
 -- Buscar Impresora
 local printer = peripheral.find("printer")
 
--- ===== Funciones Auxiliares (Robadas y adaptadas del Juez) =====
+-- ===== Funciones Auxiliares =====
 local function parseJSONMaybe(s)
   if type(s) ~= "string" then return nil end
   local jsonBlock = s:match("```[jJ]son\n?(.-)```") or s:match("```\n?(.-)```")
@@ -99,7 +112,7 @@ local function printBook(bookObj)
       return false, "Error al iniciar pagina " .. i .. " (¿Te quedaste sin papel/tinta a medias?)"
     end
     
-    printer.setPageTitle(string.sub(bookObj.titulo, 1, 16)) -- El titulo tiene limite de caracteres en el item
+    printer.setPageTitle(string.sub(bookObj.titulo, 1, 16))
     
     local lines = wrapLines(pageText, w)
     for lineNum, lineObj in ipairs(lines) do
@@ -121,7 +134,7 @@ local function uiLoop()
   while true do
     term.clear(); term.setCursorPos(1,1)
     print("====================================")
-    print("       AI BOOK MAKER v1.0")
+    print("       AI BOOK MAKER v1.1")
     print("====================================")
     
     if not printer then
@@ -142,7 +155,7 @@ local function uiLoop()
          sleep(2)
       else
          print("\n--- NUEVO LIBRO ---")
-         print("¿Que genero/tipo de libro? (Ej: Fantasia, Manual de redstone, Poesia):")
+         print("¿Que genero/tipo de libro? (Ej: Fantasia, Manual, Poesia):")
          local bType = read()
          
          print("¿Cuantas paginas? (Recomendado 2 a 5):")
